@@ -1,0 +1,7 @@
+.auth{min-height:100vh;display:grid;place-items:center;padding:var(--sp-3) 1rem;background:var(--bg)}
+.auth__box{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.auth__head{background:var(--navy);padding:var(--sp-2) var(--sp-3)}
+.auth__body{padding:var(--sp-3)}
+.auth__body h1{font-size:1.5rem}
+.auth__foot{text-align:center;margin:var(--sp-2) 0 0;font-size:var(--fs-sm)}
+.pending__icon{width:56px;height:56px;border-radius:50%;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center;font-size:1.6rem;font-weight:800;margin-bottom:var(--sp-2)}
