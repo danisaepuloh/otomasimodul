@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/auth.css"><title>Masuk – Otomasi Modul KKP</title></head>
+<body><main class="auth"><div class="auth__box"><div class="auth__head"><a class="brand" href="index.html"><img class="brand__logo" data-logo alt="Logo Kementerian Kelautan dan Perikanan" height="40"><span class="brand__name">OTOMASI MODUL KKP</span></a></div><div class="auth__body">
+<h1>Masuk</h1><p>Masukkan email terdaftar. Kami akan mengirim kode OTP.</p>
+<div id="msg" role="alert" hidden></div>
+<form id="login-form" novalidate><div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field" id="otp-field" hidden><label for="otp">Kode OTP</label><input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>
+<button class="btn btn--primary btn--block" type="submit">Kirim kode OTP</button></form>
+<p class="auth__foot">Belum punya akun? <a href="register.html">Daftar akun</a></p>
+</div></div></main><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/auth.js"></script></body></html>
