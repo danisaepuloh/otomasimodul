@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><title>Dasbor – Otomasi Modul KKP</title></head>
+<body class="app"><header class="navbar"><div class="container navbar__inner"><a class="brand" href="dashboard.html"><img class="brand__logo" data-logo alt="Logo Kementerian Kelautan dan Perikanan" height="40"><span class="brand__name">OTOMASI MODUL KKP</span></a>
+<div class="app__user"><span id="user-name"></span><button class="btn btn--outline btn--sm" id="logout" type="button">Keluar</button></div></div></header>
+<main class="container app__main">
+<section class="panel"><div class="panel__head"><h2>Modul Pelatihan</h2></div><div id="modules-msg" class="alert alert--err" role="alert" hidden></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Judul</th><th>Status</th><th>Diperbarui</th></tr></thead><tbody id="modules-body"><tr><td colspan="3" class="empty">Memuat modul…</td></tr></tbody></table></div></section>
+<section class="panel" id="admin-panel" hidden><div class="panel__head"><h2>Pendaftaran Menunggu Persetujuan</h2></div><div id="users-msg" class="alert alert--err" role="alert" hidden></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Email</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="users-body"></tbody></table></div></section>
+</main><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/dashboard.js"></script></body></html>
