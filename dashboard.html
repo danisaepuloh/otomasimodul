@@ -2,8 +2,14 @@
 <body class="app"><header class="navbar"><div class="container navbar__inner"><a class="brand" href="dashboard.html"><img class="brand__logo" data-logo alt="Logo Kementerian Kelautan dan Perikanan" height="40"><span class="brand__name">OTOMASI MODUL KKP</span></a>
 <div class="app__user"><span id="user-name"></span><button class="btn btn--outline btn--sm" id="logout" type="button">Keluar</button></div></div></header>
 <main class="container app__main">
-<section class="panel"><div class="panel__head"><h2>Modul Pelatihan</h2></div><div id="modules-msg" class="alert alert--err" role="alert" hidden></div>
+<section class="panel"><div class="panel__head"><h2>Modul Pelatihan</h2><button class="btn btn--primary" id="new-module" type="button" aria-expanded="false" aria-controls="module-form">Buat Modul</button></div>
+<form class="module-form" id="module-form" novalidate hidden>
+<div id="form-msg" class="alert alert--err" role="alert" hidden></div>
+<div class="field"><label for="m-title">Judul modul</label><input id="m-title" name="title" maxlength="150" required><p class="field__hint">5 sampai 150 karakter.</p></div>
+<div class="field"><label for="m-desc">Deskripsi (opsional)</label><textarea id="m-desc" name="description" maxlength="1000" rows="4"></textarea></div>
+<div class="form-actions"><button class="btn btn--primary" type="submit">Simpan modul</button><button class="btn btn--outline" id="cancel-module" type="button">Batal</button></div></form>
+<div id="modules-msg" class="alert alert--err" role="alert" hidden></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Judul</th><th>Status</th><th>Diperbarui</th></tr></thead><tbody id="modules-body"><tr><td colspan="3" class="empty">Memuat modul…</td></tr></tbody></table></div></section>
-<section class="panel" id="admin-panel" hidden><div class="panel__head"><h2>Pendaftaran Menunggu Persetujuan</h2></div><div id="users-msg" class="alert alert--err" role="alert" hidden></div>
-<div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Email</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="users-body"></tbody></table></div></section>
+<section class="panel" id="admin-panel" hidden><div class="panel__head"><h2>Manajemen Pengguna</h2></div><div id="users-msg" class="alert alert--err" role="alert" hidden></div><p id="users-info" class="field__hint"></p>
+<div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="users-body"></tbody></table></div></section>
 </main><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/dashboard.js"></script></body></html>
