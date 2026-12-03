@@ -47,7 +47,7 @@
     $("mod-msg").hidden = true; busy(true); $("progress").innerHTML = "";
     try {
       await save();
-      const names = { umum: "Bagian umum (Bab I)" }; meta.elemen.forEach((e, i) => names["e" + (i + 1)] = `Elemen ${i + 1}: ${e.nama}`);
+      const names = { umum: "Bagian umum (Bab I)" }; meta.elemen.forEach((e, i) => names["e" + (i + 1)] = `Elemen ${i + 1}: ${e.nama}`); names.pustaka = "Daftar pustaka";
       for (const p of Object.keys(names)) {
         if (onlyMissing && state.parts[p]) continue;
         const li = document.createElement("li"); li.textContent = `${names[p]}: sedang dibuat…`; $("progress").appendChild(li);
