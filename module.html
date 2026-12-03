@@ -1,8 +1,6 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="shortcut icon" href="assets/images/logo-kkp.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/module.css"><title>Susun Modul – Otomasi Modul KKP</title></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><link rel="shortcut icon" href="assets/images/logo-kkp.png" /><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/module.css"><title>Susun Modul – Otomasi Modul KKP</title></head>
 <body class="app"><header class="navbar"><div class="container navbar__inner"><a class="brand" href="dashboard.html"><img class="brand__logo" data-logo alt="Logo Kementerian Kelautan dan Perikanan" height="52"><span class="brand__name">OTOMASI MODUL KKP</span></a>
-<div class="app__user"><a class="btn btn--outline btn--sm" href="dashboard.html">Dasbor</a><button class="btn btn--outline btn--sm" id="logout" type="button">Keluar</button></div></div></header>
+<div class="app__user"><button class="btn btn--outline btn--sm" id="logout" type="button">Keluar</button></div></div></header>
 <main class="container app__main">
 <div id="mod-msg" class="alert alert--err" role="alert" hidden></div>
 <section class="panel"><div class="panel__head"><h2>1. Data Modul</h2></div>
@@ -20,7 +18,7 @@
 <h3>Informasi pelengkap (opsional)</h3>
 <div class="field"><label for="f-institusi">Institusi pada sampul (satu baris per baris)</label><textarea id="f-institusi" name="institusi" rows="3"></textarea></div>
 <div class="field"><label for="f-kepala">Nama Kepala Pusat (kata pengantar)</label><input id="f-kepala" name="kepala"></div>
-<div class="field"><label for="f-pustaka">Daftar pustaka (satu rujukan per baris)</label><textarea id="f-pustaka" name="pustaka" rows="3"></textarea><p class="field__hint">AI tidak membuat daftar pustaka agar tidak ada rujukan palsu. Isi dari sumber yang Anda verifikasi.</p></div>
+<div class="field"><label for="f-pustaka">Rujukan tambahan Anda (satu per baris)</label><textarea id="f-pustaka" name="pustaka" rows="3"></textarea><p class="field__hint">Opsional. AI juga menyusun daftar pustaka; rujukan yang tidak pasti diberi tag *verifikasi. Rujukan Anda tampil lebih dulu.</p></div>
 <div class="field"><label for="f-tim">Tim penyusun (format: Nama | Institusi, satu per baris)</label><textarea id="f-tim" name="tim" rows="3"></textarea></div>
 <div class="toolbar"><button class="btn btn--outline" id="save-meta" type="button">Simpan data</button></div></form></section>
 <section class="panel"><div class="panel__head"><h2>2. Generate dengan AI</h2></div>
