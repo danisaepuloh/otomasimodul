@@ -50,20 +50,22 @@
       const jp = +e.jp ? `${+e.jp} JP (@45 menit)` : "[diisi penyusun]";
       b.push({ t: "h2", x: "B. Praktek Unjuk Kerja" });
       b.push(kv([...idn, ["Alat", num(arr(d.alat))], ["Bahan", num(arr(d.bahan))], ["Waktu", jp]]));
-      b.push({ t: "table", head: ["No.", "Kriteria Unjuk Kerja", "Urutan Kerja/Kegiatan", "Alat Bantu"], w: [6, 28, 46, 20],
+      b.push({ t: "table", head: ["No.", "Kriteria Unjuk Kerja", "Urutan Kerja/Kegiatan", "Alat Bantu"], w: [8, 28, 44, 20],
         rows: kuk.map((k, j) => { const p = arr(d.praktik)[j] || {}; return [`${j + 1}.`, k, num(arr(p.langkah)), arr(p.alatBantu).map(x => "- " + x).join("\n")]; }) });
       b.push({ t: "h2", x: "C. Evaluasi" }, kv([["Nama Peserta", ""], ...idn]), { t: "p", x: "Tugas:" }, { t: "ol", a: arr(d.tugas) });
       b.push({ t: "p", x: "Nilai: K = Kompeten; BK = Belum Kompeten\nParaf Pelatih: ……………" });
       b.push({ t: "h2", x: "D. Kemajuan Berlatih" }, kv([["Nama Peserta", ""], ...idn]));
-      b.push({ t: "table", head: ["No.", "Kriteria Unjuk Kerja", "Urutan pekerjaan", "K", "BK", "Catatan"], w: [6, 26, 38, 6, 6, 18],
+      b.push({ t: "table", head: ["No.", "Kriteria Unjuk Kerja", "Urutan pekerjaan", "K", "BK", "Catatan"], w: [8, 26, 36, 6, 6, 18],
         rows: kuk.map((k, j) => [`${j + 1}.`, k, num(arr((arr(d.praktik)[j] || {}).langkah)), "", "", ""]) });
       b.push({ t: "p", x: "Keterangan: K = Kompeten; BK = Belum Kompeten\nParaf Peserta: ……   Paraf Pelatih: ……" });
     });
 
     b.push({ t: "h1", x: `BAB ${BAB[E.length + 1]}\nPENUTUP` });
     b.push({ t: "p", x: `Modul ini disusun sebagai acuan dalam proses ${pel}. Segala petunjuk penggunaan modul ini hendaknya dapat dilakukan untuk tercapainya tujuan dan sasaran pelatihan. Hal-hal yang tidak termuat dalam modul ini namun relevan dengan materi dapat diberikan sebagai pengkayaan. Semoga modul ini dapat memberikan manfaat bagi penggunanya.` });
-    const pus = s(m.pustaka).split(/\n/).map(s).filter(Boolean);
-    b.push({ t: "h1", x: "DAFTAR PUSTAKA", pb: 1 }, pus.length ? { t: "ol", a: pus } : { t: "ph", x: "Daftar pustaka diisi oleh penyusun" });
+    const ai = arr((P.pustaka || {}).daftar).map(r => s(r.rujukan) + (r.verifikasi ? " *verifikasi" : "")).filter(Boolean);
+    const pus = [...s(m.pustaka).split(/\n/).map(s).filter(Boolean), ...ai];
+    b.push({ t: "h1", x: "DAFTAR PUSTAKA", pb: 1 }, pus.length ? { t: "ol", a: pus } : { t: "ph", x: "Daftar pustaka belum digenerate" });
+    if (pus.some(x => x.endsWith("*verifikasi"))) b.push({ t: "p", x: "*verifikasi: rujukan ini disusun oleh AI dan belum dipastikan kebenarannya. Periksa penulis, tahun, judul, dan nomor sebelum modul diterbitkan." });
     const tim = s(m.tim).split(/\n/).map(s).filter(Boolean).map((l, i) => { const [n, ins] = l.split("|"); return [`${i + 1}.`, s(n), s(ins)]; });
     b.push({ t: "h1", x: "TIM PENYUSUN MODUL", pb: 1 }, { t: "table", head: ["No.", "Nama", "Institusi"], w: [8, 50, 42], rows: tim.length ? tim : [["1.", "", ""], ["2.", "", ""]] });
     return b;
