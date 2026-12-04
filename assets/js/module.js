@@ -14,6 +14,8 @@
     institusi: "KEMENTERIAN KELAUTAN DAN PERIKANAN\nBADAN PENYULUHAN DAN PENGEMBANGAN SUMBER DAYA MANUSIA KELAUTAN DAN PERIKANAN\nPUSAT PELATIHAN KELAUTAN DAN PERIKANAN" }, state.meta);
   state.parts = state.parts || {};
   const form = $("meta-form");
+  const editor = createPartsEditor({ $, esc, state, getMeta: () => meta, preview: () => render(), call: Api.call, id });
+  window.addEventListener("beforeunload", e => { if (editor.isDirty()) { e.preventDefault(); e.returnValue = ""; } });
 
   const R = '<span class="req" aria-hidden="true">*</span>';
   function drawElemen() {
@@ -49,7 +51,7 @@
   }
   $("add-elemen").addEventListener("click", () => { read(); meta.elemen.push({ nama: "", kuk: [], jp: "" }); drawElemen(); });
   $("elemen-list").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b || meta.elemen.length < 2) return; read(); meta.elemen.splice(+b.dataset.del, 1); drawElemen(); });
-  $("save-meta").addEventListener("click", async () => { $("mod-msg").hidden = true; try { await save(); render(); note("ok", "Data modul tersimpan."); } catch (e) { note("err", e.message); } });
+  $("save-meta").addEventListener("click", async () => { $("mod-msg").hidden = true; try { await save(); render(); editor.draw(); note("ok", "Data modul tersimpan."); } catch (e) { note("err", e.message); } });
 
   const busy = on => document.querySelectorAll("#gen-missing,#gen-all,#save-meta").forEach(b => b.disabled = on);
   async function generate(onlyMissing) {
@@ -60,14 +62,14 @@
       for (const p of Object.keys(names)) {
         if (onlyMissing && state.parts[p]) continue;
         const li = document.createElement("li"); li.textContent = `${names[p]}: sedang dibuat…`; $("progress").appendChild(li);
-        try { state.parts[p] = await Api.call("generatePart", { id, part: p }); li.textContent = `${names[p]}: selesai`; li.className = "ok"; render(); }
+        try { state.parts[p] = await Api.call("generatePart", { id, part: p }); li.textContent = `${names[p]}: selesai`; li.className = "ok"; render(); editor.draw(); }
         catch (e) { li.textContent = `${names[p]}: gagal. ${e.message}`; li.className = "err"; return; }
       }
       note("ok", "Generasi selesai. Periksa isi modul sebelum diunduh.");
     } catch (e) { note("err", e.message); } finally { busy(false); }
   }
   $("gen-missing").addEventListener("click", () => generate(true));
-  $("gen-all").addEventListener("click", () => { if (confirm("Hasil generasi yang ada akan ditimpa. Lanjutkan?")) generate(false); });
+  $("gen-all").addEventListener("click", () => { if (confirm("Semua hasil generasi, termasuk sunting Anda, akan ditimpa. Lanjutkan?")) generate(false); });
 
   const slug = () => (meta.judul || "modul").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const save_ = (blob, ext) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${slug()}.${ext}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
@@ -86,5 +88,5 @@
         for (let i = 2; i <= n; i++) { pdf.setPage(i); pdf.text(`Modul ${meta.pelatihan} | Kode Modul: ${meta.kode || "-"}`, 15, 10); pdf.text(`Judul Modul: ${meta.judul} | Versi: ${meta.versi}    Halaman: ${i}`, 15, h - 8); }
       }).save().catch(e => note("err", "Gagal membuat PDF: " + e.message));
   });
-  fill(); render();
+  fill(); render(); editor.draw();
 })();
