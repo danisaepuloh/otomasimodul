@@ -5,6 +5,7 @@ const regForm = document.getElementById("register-form");
 if (regForm) regForm.addEventListener("submit", async e => {
   e.preventDefault(); const btn = regForm.querySelector("button"); btn.disabled = true;
   const d = Object.fromEntries(new FormData(regForm));
+  if (!d.name || d.name.trim().length < 3) { showMsg(msg, "err", "Isi nama lengkap (minimal 3 karakter)."); btn.disabled = false; return; }
   if (!/^[^\s@]+@gmail\.com$/i.test(d.email)) { showMsg(msg, "err", "Gunakan alamat Gmail pribadi (@gmail.com)."); btn.disabled = false; return; }
   try { await Api.call("register", d); location.href = "pending.html"; }
   catch (err) { showMsg(msg, "err", err.message); btn.disabled = false; }
@@ -19,6 +20,7 @@ if (loginForm) {
     try {
       if (otpField.hidden) {
         email = loginForm.email.value.trim();
+        if (!email) { showMsg(msg, "err", "Isi alamat email Anda."); return; }
         await Api.call("requestOtp", { email });
         otpField.hidden = false; loginForm.otp.focus(); btn.textContent = "Verifikasi dan masuk";
         showMsg(msg, "ok", "Kode OTP telah dikirim ke email Anda. Berlaku 10 menit.");
