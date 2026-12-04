@@ -15,11 +15,12 @@
   state.parts = state.parts || {};
   const form = $("meta-form");
 
+  const R = '<span class="req" aria-hidden="true">*</span>';
   function drawElemen() {
     $("elemen-list").innerHTML = meta.elemen.map((e, i) => `<div class="elemen" data-i="${i}"><div class="elemen__head"><span>Elemen ${i + 1}</span><button class="btn btn--outline btn--sm" type="button" data-del="${i}">Hapus</button></div>
-      <div class="field"><label>Nama elemen kompetensi</label><input data-f="nama" value="${esc(e.nama)}"></div>
-      <div class="field"><label>Kriteria unjuk kerja (satu per baris)</label><textarea data-f="kuk" rows="4">${esc((e.kuk || []).join("\n"))}</textarea></div>
-      <div class="field"><label>Waktu praktek elemen ini (JP)</label><input data-f="jp" type="number" min="0" value="${esc(e.jp)}"></div></div>`).join("");
+      <div class="field"><label>Nama elemen kompetensi ${R}</label><input data-f="nama" required aria-required="true" placeholder="Contoh: Menyiapkan alat pengukur kepekatan air" value="${esc(e.nama)}"></div>
+      <div class="field"><label>Kriteria unjuk kerja ${R}</label><textarea data-f="kuk" rows="4" required aria-required="true" placeholder="Satu kriteria per baris, contoh:&#10;Alat pengukur dipilih sesuai jenis sampel&#10;Alat dikalibrasi sebelum digunakan">${esc((e.kuk || []).join("\n"))}</textarea></div>
+      <div class="field"><label>Waktu praktek elemen ini (JP)</label><input data-f="jp" type="number" min="0" placeholder="Contoh: 2" value="${esc(e.jp)}"></div></div>`).join("");
   }
   function fill() { ["pelatihan", "judul", "kode", "tahun", "teori", "praktik", "kompetensi", "deskripsiUnit", "institusi", "kepala", "pustaka", "tim"].forEach(k => { if (form[k]) form[k].value = meta[k] ?? ""; }); drawElemen(); }
   function read() {
@@ -31,11 +32,19 @@
       jp: d.querySelector('[data-f="jp"]').value }));
   }
   const render = () => { read(); $("doc").innerHTML = ModuleGen.toHtml(ModuleGen.buildBlocks(meta, state.parts), meta); };
+  const REQ = [["f-pelatihan", "Isi nama pelatihan."], ["f-judul", "Isi judul modul."], ["f-tahun", "Isi tahun."], ["f-teori", "Isi waktu teori (boleh 0)."], ["f-praktik", "Isi waktu praktek (boleh 0)."], ["f-kompetensi", "Isi kompetensi."]];
+  const bad = (el, msg) => { el.classList.add("invalid"); el.focus(); throw new Error(msg); };
+  document.addEventListener("input", e => e.target.classList && e.target.classList.remove("invalid"));
   async function save() {
-    read();
-    if (!meta.judul || meta.judul.length < 5) throw new Error("Isi judul modul (minimal 5 karakter).");
-    if (!meta.pelatihan) throw new Error("Isi nama pelatihan.");
-    if (!meta.elemen.length || meta.elemen.some(e => !e.nama || !e.kuk.length)) throw new Error("Setiap elemen kompetensi harus punya nama dan minimal satu kriteria unjuk kerja.");
+    read(); document.querySelectorAll(".invalid").forEach(x => x.classList.remove("invalid"));
+    for (const [fid, msg] of REQ) if (!$(fid).value.trim()) bad($(fid), msg);
+    if (meta.judul.length < 5) bad($("f-judul"), "Judul modul minimal 5 karakter.");
+    [...document.querySelectorAll(".elemen")].forEach((d, i) => {
+      const n = d.querySelector('[data-f="nama"]'), k = d.querySelector('[data-f="kuk"]');
+      if (!n.value.trim()) bad(n, `Elemen ${i + 1}: isi nama elemen kompetensi.`);
+      if (!k.value.trim()) bad(k, `Elemen ${i + 1}: isi minimal satu kriteria unjuk kerja.`);
+    });
+    if (!meta.elemen.length) throw new Error("Tambahkan minimal satu elemen kompetensi.");
     await Api.call("saveMeta", { id, meta });
   }
   $("add-elemen").addEventListener("click", () => { read(); meta.elemen.push({ nama: "", kuk: [], jp: "" }); drawElemen(); });
