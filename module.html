@@ -4,22 +4,22 @@
 <main class="container app__main">
 <div id="mod-msg" class="alert alert--err" role="alert" hidden></div>
 <section class="panel"><div class="panel__head"><h2>1. Data Modul</h2></div>
-<form id="meta-form" novalidate>
-<div class="grid-2"><div class="field"><label for="f-pelatihan">Nama pelatihan</label><input id="f-pelatihan" name="pelatihan" placeholder="Pelatihan Produksi Garam"></div>
-<div class="field"><label for="f-judul">Judul modul</label><input id="f-judul" name="judul" maxlength="150"></div>
-<div class="field"><label for="f-kode">Kode modul</label><input id="f-kode" name="kode" placeholder="B.08GRM01.001.1"></div>
-<div class="field"><label for="f-tahun">Tahun / versi</label><input id="f-tahun" name="tahun" inputmode="numeric" maxlength="4"></div>
-<div class="field"><label for="f-teori">Waktu teori (JP)</label><input id="f-teori" name="teori" type="number" min="0"></div>
-<div class="field"><label for="f-praktik">Waktu praktek (JP)</label><input id="f-praktik" name="praktik" type="number" min="0"></div></div>
-<div class="field"><label for="f-kompetensi">Kompetensi (unit kompetensi)</label><input id="f-kompetensi" name="kompetensi"></div>
-<div class="field"><label for="f-deskripsiUnit">Deskripsi unit</label><textarea id="f-deskripsiUnit" name="deskripsiUnit" rows="3"></textarea></div>
+<form id="meta-form" novalidate><p class="form-note"><span class="req" aria-hidden="true">*</span> wajib diisi</p>
+<div class="grid-2"><div class="field"><label for="f-pelatihan">Nama pelatihan <span class="req" aria-hidden="true">*</span></label><input id="f-pelatihan" name="pelatihan" placeholder="Contoh: Pelatihan Produksi Garam" required aria-required="true"></div>
+<div class="field"><label for="f-judul">Judul modul <span class="req" aria-hidden="true">*</span></label><input id="f-judul" name="judul" maxlength="150" placeholder="Contoh: Mengoperasikan Alat Pengukur Kepekatan Air" required aria-required="true"></div>
+<div class="field"><label for="f-kode">Kode modul</label><input id="f-kode" name="kode" placeholder="Contoh: B.08GRM01.021.1 (kosongkan bila belum ada)"></div>
+<div class="field"><label for="f-tahun">Tahun / versi <span class="req" aria-hidden="true">*</span></label><input id="f-tahun" name="tahun" inputmode="numeric" maxlength="4" placeholder="Contoh: 2026" required aria-required="true"></div>
+<div class="field"><label for="f-teori">Waktu teori (JP) <span class="req" aria-hidden="true">*</span></label><input id="f-teori" name="teori" type="number" min="0" placeholder="Contoh: 4" required aria-required="true"></div>
+<div class="field"><label for="f-praktik">Waktu praktek (JP) <span class="req" aria-hidden="true">*</span></label><input id="f-praktik" name="praktik" type="number" min="0" placeholder="Contoh: 10" required aria-required="true"></div></div>
+<div class="field"><label for="f-kompetensi">Kompetensi (unit kompetensi) <span class="req" aria-hidden="true">*</span></label><input id="f-kompetensi" name="kompetensi" placeholder="Contoh: Mengoperasikan alat pengukur kepekatan air" required aria-required="true"></div>
+<div class="field"><label for="f-deskripsiUnit">Deskripsi unit</label><textarea id="f-deskripsiUnit" name="deskripsiUnit" rows="3" placeholder="Contoh: Unit ini berhubungan dengan pengetahuan, keterampilan, dan sikap kerja yang diperlukan untuk ..."></textarea></div>
 <h3>Elemen kompetensi</h3><div id="elemen-list"></div>
 <button class="btn btn--outline" id="add-elemen" type="button">Tambah elemen kompetensi</button>
 <h3>Informasi pelengkap (opsional)</h3>
-<div class="field"><label for="f-institusi">Institusi pada sampul (satu baris per baris)</label><textarea id="f-institusi" name="institusi" rows="3"></textarea></div>
-<div class="field"><label for="f-kepala">Nama Kepala Pusat (kata pengantar)</label><input id="f-kepala" name="kepala"></div>
-<div class="field"><label for="f-pustaka">Rujukan tambahan Anda (satu per baris)</label><textarea id="f-pustaka" name="pustaka" rows="3"></textarea><p class="field__hint">Opsional. AI juga menyusun daftar pustaka; rujukan yang tidak pasti diberi tag *verifikasi. Rujukan Anda tampil lebih dulu.</p></div>
-<div class="field"><label for="f-tim">Tim penyusun (format: Nama | Institusi, satu per baris)</label><textarea id="f-tim" name="tim" rows="3"></textarea></div>
+<div class="field"><label for="f-institusi">Institusi pada sampul (satu baris per baris)</label><textarea id="f-institusi" name="institusi" rows="3" placeholder="Satu baris per tingkat organisasi"></textarea></div>
+<div class="field"><label for="f-kepala">Nama Kepala Pusat (kata pengantar)</label><input id="f-kepala" name="kepala" placeholder="Nama lengkap beserta gelar"></div>
+<div class="field"><label for="f-pustaka">Rujukan tambahan Anda (satu per baris)</label><textarea id="f-pustaka" name="pustaka" rows="3" placeholder="Penulis atau lembaga, tahun, judul, penerbit"></textarea><p class="field__hint">Opsional. AI juga menyusun daftar pustaka; rujukan yang tidak pasti diberi tag *verifikasi. Rujukan Anda tampil lebih dulu.</p></div>
+<div class="field"><label for="f-tim">Tim penyusun (format: Nama | Institusi, satu per baris)</label><textarea id="f-tim" name="tim" rows="3" placeholder="Nama lengkap | Institusi"></textarea></div>
 <div class="toolbar"><button class="btn btn--outline" id="save-meta" type="button">Simpan data</button></div></form></section>
 <section class="panel"><div class="panel__head"><h2>2. Generate dengan AI</h2></div>
 <p class="field__hint">Satu permintaan per bagian (bagian umum dan tiap elemen kompetensi), sekitar setengah menit untuk masing-masing. Periksa hasilnya sebelum dipakai.</p>
