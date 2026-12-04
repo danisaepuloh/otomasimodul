@@ -13,6 +13,17 @@
 <div class="table-wrap"><table class="table"><thead><tr><th>Judul</th><th>Status</th><th>Diperbarui</th><th>Tindakan</th></tr></thead><tbody id="modules-body"><tr><td colspan="4" class="empty">Memuat modul…</td></tr></tbody></table></div></section>
 <section class="panel" id="all-modules-panel" hidden><div class="panel__head"><h2>Manajemen Modul (Admin)</h2></div><div id="all-modules-msg" class="alert alert--err" role="alert" hidden></div>
 <div class="table-wrap"><table class="table"><thead><tr><th>Judul</th><th>Pemilik</th><th>Status</th><th>Diperbarui</th><th>Tindakan</th></tr></thead><tbody id="all-modules-body"></tbody></table></div></section>
+<section class="panel" id="ai-panel" hidden><div class="panel__head"><h2>Manajemen AI</h2><button class="btn btn--primary" id="ai-new" type="button">Tambah penyedia</button></div>
+<p class="field__hint">Satu penyedia aktif dipakai untuk semua generasi modul. API key disimpan di server dan tidak pernah ditampilkan kembali.</p>
+<div id="ai-msg" class="alert" role="alert" hidden></div>
+<form class="module-form" id="ai-form" novalidate hidden><h3 id="ai-form-title">Tambah penyedia AI</h3>
+<div class="field"><label for="ai-name">Nama penyedia</label><input id="ai-name" maxlength="60" placeholder="Gemini produksi"></div>
+<div class="field"><label for="ai-provider">Jenis penyedia</label><select id="ai-provider"><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option><option value="openai">OpenAI atau kompatibel (OpenRouter, Groq, dan lain-lain)</option></select></div>
+<div class="field"><label for="ai-model">Nama model</label><input id="ai-model" maxlength="100"><p class="field__hint">Salin persis dari dokumentasi atau konsol penyedia. Nama model sering berubah.</p></div>
+<div class="field" id="ai-endpoint-field" hidden><label for="ai-endpoint">Endpoint dasar (opsional)</label><input id="ai-endpoint" placeholder="https://api.openai.com/v1"></div>
+<div class="field"><label for="ai-key">API key</label><input id="ai-key" type="password" autocomplete="off"><p class="field__hint" id="ai-key-hint"></p></div>
+<div class="form-actions"><button class="btn btn--primary" type="submit">Simpan</button><button class="btn btn--outline" id="ai-cancel" type="button">Batal</button></div></form>
+<div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Penyedia</th><th>Model</th><th>Kunci</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="ai-body"><tr><td colspan="6" class="empty">Memuat…</td></tr></tbody></table></div></section>
 <section class="panel" id="admin-panel" hidden><div class="panel__head"><h2>Manajemen Pengguna</h2></div><div id="users-msg" class="alert alert--err" role="alert" hidden></div><p id="users-info" class="field__hint"></p>
 <div class="table-wrap"><table class="table"><thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="users-body"></tbody></table></div></section>
-</main><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/dashboard.js"></script></body></html>
+</main><script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/ai-admin.js"></script><script src="assets/js/dashboard.js"></script></body></html>
