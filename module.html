@@ -25,10 +25,13 @@
 <p class="field__hint">Satu permintaan per bagian (bagian umum dan tiap elemen kompetensi), sekitar setengah menit untuk masing-masing. Periksa hasilnya sebelum dipakai.</p>
 <div class="toolbar"><button class="btn btn--primary" id="gen-missing" type="button">Generate bagian yang belum ada</button><button class="btn btn--outline" id="gen-all" type="button">Generate ulang semua</button></div>
 <ul class="progress" id="progress" aria-live="polite"></ul></section>
-<section class="panel"><div class="panel__head"><h2>3. Pratinjau dan unduh</h2>
+<section class="panel"><div class="panel__head"><h2>3. Sunting naskah</h2><button class="btn btn--primary" id="pe-saveall" type="button" disabled>Simpan semua perubahan</button></div>
+<p class="field__hint">Buka tiap bagian untuk mengoreksi hasil AI. Pratinjau ikut berubah, dan unduhan memakai isi yang sedang Anda sunting. Perubahan baru tersimpan di server setelah Anda klik Simpan.</p>
+<div id="pe-msg" class="alert" role="alert" hidden></div><div id="pe-list"><p class="field__hint">Bagian yang sudah digenerate akan tampil di sini.</p></div></section>
+<section class="panel"><div class="panel__head"><h2>4. Pratinjau dan unduh</h2>
 <div class="toolbar"><button class="btn btn--primary" id="dl-docx" type="button">Unduh DOCX</button><button class="btn btn--primary" id="dl-pdf" type="button">Unduh PDF</button><button class="btn btn--primary" id="dl-md" type="button">Unduh MD</button></div></div>
 <div class="doc" id="doc"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/modulegen.js"></script><script src="assets/js/module.js"></script></body></html>
+<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/modulegen.js"></script><script src="assets/js/partseditor.js"></script><script src="assets/js/module.js"></script></body></html>
