@@ -16,3 +16,10 @@
 .doc .toc{list-style:none;padding:0} .doc .toc .h2{padding-left:1.5em}
 .doc .pb{break-after:page}
 @media (min-width:700px){.grid-2{grid-template-columns:1fr 1fr}}
+.pe{border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:var(--sp-1);background:#fff}
+.pe summary{padding:.75rem 1rem;cursor:pointer;font-weight:600;color:var(--navy)}
+.pe[open] summary{border-bottom:1px solid var(--line)}
+.pe__body{padding:var(--sp-2)} .pe__body h4{margin:var(--sp-2) 0 var(--sp-1);color:var(--navy)}
+.pe__dot{color:var(--warn);font-weight:700;font-size:var(--fs-sm);margin-left:.5rem}
+.sec{border:1px dashed var(--line);border-radius:var(--r-md);padding:var(--sp-2);margin-bottom:var(--sp-2);background:var(--bg)}
+.pe textarea{resize:vertical}
