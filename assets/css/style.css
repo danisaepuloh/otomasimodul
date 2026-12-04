@@ -109,3 +109,6 @@ p{margin:0 0 var(--sp-2)} a{color:var(--ocean)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
 .footer__desc{margin-top:var(--sp-2)}
+.req{color:var(--err);font-weight:700}
+.form-note{font-size:var(--fs-sm);color:var(--muted);margin:0 0 var(--sp-2)}
+.field input.invalid,.field textarea.invalid,.field select.invalid{border-color:var(--err);outline:2px solid rgba(179,38,30,.25)}
