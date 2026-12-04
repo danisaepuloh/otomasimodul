@@ -10,7 +10,7 @@
 
   try {
     const me = await Api.call("me"); $("user-name").textContent = me.email;
-    if (me.role === "admin") { isAdmin = true; $("admin-panel").hidden = false; $("all-modules-panel").hidden = false; loadUsers(); }
+    if (me.role === "admin") { isAdmin = true; document.dispatchEvent(new Event("omk:admin")); $("admin-panel").hidden = false; $("all-modules-panel").hidden = false; loadUsers(); }
   } catch (e) { Api.clear(); location.href = "login.html"; return; }
 
   /* ----- Modul (CRUD) ----- */
