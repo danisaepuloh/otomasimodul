@@ -1,9 +1,13 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><link rel="shortcut icon" href="assets/images/logo-kkp.png" /><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/module.css"><title>Susun Modul – Otomasi Modul KKP</title></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><link rel="shortcut icon" href="assets/images/logo-kkp.png" /><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/dashboard.css"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/module.css"><title>Susun Modul – Otomasi Modul KKP</title></head>
 <body class="app"><header class="navbar"><div class="container navbar__inner"><a class="brand" href="dashboard.html"><img class="brand__logo" data-logo alt="Logo Kementerian Kelautan dan Perikanan" height="52"><span class="brand__name">OTOMASI MODUL KKP</span></a>
-<div class="app__user"><button class="btn btn--outline btn--sm" id="logout" type="button">Keluar</button></div></div></header>
+<button class="nav__toggle" aria-label="Buka menu" aria-controls="nav" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="nav" id="nav" aria-label="Navigasi aplikasi"><a href="dashboard.html#modul" data-nav="modul" aria-current="page">Modul Saya</a><a href="dashboard.html#semua-modul" data-nav="semua-modul" data-admin hidden>Semua Modul</a><a href="dashboard.html#pengguna" data-nav="pengguna" data-admin hidden>Pengguna</a><a href="dashboard.html#ai" data-nav="ai" data-admin hidden>Manajemen AI</a>
+<div class="userchip"><span class="avatar" id="avatar" aria-hidden="true">?</span><span class="userchip__meta"><strong id="user-name">Memuat…</strong><span id="user-role"></span></span><button class="btn btn--outline btn--sm" id="logout" type="button">Keluar</button></div></nav></div></header>
+<div class="pagehead"><div class="container pagehead__inner"><div><p class="crumbs"><a href="dashboard.html">Dasbor</a> › <a href="dashboard.html#modul">Modul Saya</a> › Susun modul</p><h1 id="page-title">Susun Modul</h1><p class="pagehead__sub">Isi data modul, biarkan AI menyusun naskahnya, sunting, lalu unduh.</p></div><a class="btn btn--outline" href="dashboard.html#modul">← Kembali ke dasbor</a></div></div>
+<nav class="stepper" aria-label="Langkah penyusunan"><div class="container stepper__inner"><a class="step is-active" href="#s-data"><span class="step__n">1</span>Data modul</a><a class="step" href="#s-gen"><span class="step__n">2</span>Generate AI</a><a class="step" href="#s-edit"><span class="step__n">3</span>Sunting</a><a class="step" href="#s-prev"><span class="step__n">4</span>Pratinjau dan unduh</a></div></nav>
 <main class="container app__main">
-<div id="mod-msg" class="alert alert--err" role="alert" hidden></div>
-<section class="panel"><div class="panel__head"><h2>1. Data Modul</h2></div>
+<div id="mod-msg" class="alert toast alert--err" role="alert" hidden></div>
+<section class="panel" id="s-data"><div class="panel__head"><h2>1. Data Modul</h2></div>
 <form id="meta-form" novalidate><p class="form-note"><span class="req" aria-hidden="true">*</span> wajib diisi</p>
 <div class="grid-2"><div class="field"><label for="f-pelatihan">Nama pelatihan <span class="req" aria-hidden="true">*</span></label><input id="f-pelatihan" name="pelatihan" placeholder="Contoh: Pelatihan Produksi Garam" required aria-required="true"></div>
 <div class="field"><label for="f-judul">Judul modul <span class="req" aria-hidden="true">*</span></label><input id="f-judul" name="judul" maxlength="150" placeholder="Contoh: Mengoperasikan Alat Pengukur Kepekatan Air" required aria-required="true"></div>
@@ -21,17 +25,19 @@
 <div class="field"><label for="f-pustaka">Rujukan tambahan Anda (satu per baris)</label><textarea id="f-pustaka" name="pustaka" rows="3" placeholder="Penulis atau lembaga, tahun, judul, penerbit"></textarea><p class="field__hint">Opsional. AI juga menyusun daftar pustaka; rujukan yang tidak pasti diberi tag *verifikasi. Rujukan Anda tampil lebih dulu.</p></div>
 <div class="field"><label for="f-tim">Tim penyusun (format: Nama | Institusi, satu per baris)</label><textarea id="f-tim" name="tim" rows="3" placeholder="Nama lengkap | Institusi"></textarea></div>
 <div class="toolbar"><button class="btn btn--outline" id="save-meta" type="button">Simpan data</button></div></form></section>
-<section class="panel"><div class="panel__head"><h2>2. Generate dengan AI</h2></div>
+<section class="panel" id="s-gen"><div class="panel__head"><h2>2. Generate dengan AI</h2></div>
 <p class="field__hint">Satu permintaan per bagian (bagian umum dan tiap elemen kompetensi), sekitar setengah menit untuk masing-masing. Periksa hasilnya sebelum dipakai.</p>
 <div class="toolbar"><button class="btn btn--primary" id="gen-missing" type="button">Generate bagian yang belum ada</button><button class="btn btn--outline" id="gen-all" type="button">Generate ulang semua</button></div>
-<ul class="progress" id="progress" aria-live="polite"></ul></section>
-<section class="panel"><div class="panel__head"><h2>3. Sunting naskah</h2><button class="btn btn--primary" id="pe-saveall" type="button" disabled>Simpan semua perubahan</button></div>
+<div class="gen" id="gen" hidden><div class="gen__top"><span id="gen-title">Menyiapkan…</span><span id="gen-pct">0%</span></div>
+<div class="bar" id="gen-bar" role="progressbar" aria-label="Kemajuan generate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar__fill is-busy" id="gen-fill"></div></div>
+<p class="gen__note" id="gen-note" aria-live="polite"></p><ul class="progress" id="progress"></ul></div></section>
+<section class="panel" id="s-edit"><div class="panel__head"><h2>3. Sunting naskah</h2><button class="btn btn--primary" id="pe-saveall" type="button" disabled>Simpan semua perubahan</button></div>
 <p class="field__hint">Buka tiap bagian untuk mengoreksi hasil AI. Pratinjau ikut berubah, dan unduhan memakai isi yang sedang Anda sunting. Perubahan baru tersimpan di server setelah Anda klik Simpan.</p>
 <div id="pe-msg" class="alert" role="alert" hidden></div><div id="pe-list"><p class="field__hint">Bagian yang sudah digenerate akan tampil di sini.</p></div></section>
-<section class="panel"><div class="panel__head"><h2>4. Pratinjau dan unduh</h2>
+<section class="panel" id="s-prev"><div class="panel__head"><h2>4. Pratinjau dan unduh</h2>
 <div class="toolbar"><button class="btn btn--primary" id="dl-docx" type="button">Unduh DOCX</button><button class="btn btn--primary" id="dl-pdf" type="button">Unduh PDF</button><button class="btn btn--primary" id="dl-md" type="button">Unduh MD</button></div></div>
 <div class="doc" id="doc"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/modulegen.js"></script><script src="assets/js/partseditor.js"></script><script src="assets/js/module.js"></script></body></html>
+<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/landing.js"></script><script src="assets/js/appshell.js"></script><script src="assets/js/modulegen.js"></script><script src="assets/js/partseditor.js"></script><script src="assets/js/module.js"></script></body></html>
