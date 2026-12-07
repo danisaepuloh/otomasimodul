@@ -3,24 +3,38 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fail = (el, e) => { el.textContent = e.message; el.hidden = false; };
-  const STATUS = { pending: "Menunggu", active: "Aktif", rejected: "Ditolak" };
-  const MOD_STATUS = { draft: "Draf" };
+  const STATUS = { pending: "Menunggu", active: "Aktif", rejected: "Ditolak" }, MS = { draft: "Draf", final: "Final" };
   let isAdmin = false;
-  $("logout").addEventListener("click", () => { Api.clear(); location.href = "login.html"; });
+
+  /* ----- Tab ----- */
+  const tabs = [...document.querySelectorAll("[data-tab]")];
+  function show(name) {
+    const t = tabs.find(x => x.dataset.tab === name && !x.hidden) || tabs[0]; name = t.dataset.tab;
+    tabs.forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== name);
+    document.querySelectorAll("#nav a[data-nav]").forEach(a => a.dataset.nav === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  }
+  tabs.forEach(t => t.addEventListener("click", () => { location.hash = t.dataset.tab; show(t.dataset.tab); }));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1) || "modul"));
 
   try {
-    const me = await Api.call("me"); $("user-name").textContent = me.email;
-    if (me.role === "admin") { isAdmin = true; document.dispatchEvent(new Event("omk:admin")); $("admin-panel").hidden = false; $("all-modules-panel").hidden = false; loadUsers(); }
+    const me = await Api.call("me"); AppShell.fill(me);
+    $("welcome").textContent = `Selamat datang, ${me.name || me.email}. Kelola modul pelatihan Anda di sini.`;
+    if (me.role === "admin") {
+      isAdmin = true; ["semua-modul", "pengguna", "ai"].forEach(n => $("tab-" + n).hidden = false);
+      $("st-pending-box").hidden = false; document.dispatchEvent(new Event("omk:admin")); loadUsers();
+    }
   } catch (e) { Api.clear(); location.href = "login.html"; return; }
+  show(location.hash.slice(1) || "modul");
 
   /* ----- Modul (CRUD) ----- */
-  const form = $("module-form"), btnNew = $("new-module"), MS = { draft: "Draf", final: "Final" };
+  const form = $("module-form"), btnNew = $("new-module");
   let editId = null; const cache = {};
   function openForm(m) {
     editId = m ? m.id : null; form.reset(); $("form-msg").hidden = true;
     $("form-title").textContent = m ? "Ubah modul" : "Buat modul baru"; $("status-field").hidden = !m;
     if (m) { form.title.value = m.title; form.description.value = m.description || ""; $("m-status").value = m.status; }
-    form.hidden = false; btnNew.setAttribute("aria-expanded", "true"); $("m-title").focus(); form.scrollIntoView({ block: "center" });
+    form.hidden = false; btnNew.setAttribute("aria-expanded", "true"); $("m-title").focus(); form.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   const closeForm = () => { form.hidden = true; editId = null; form.reset(); $("form-msg").hidden = true; btnNew.setAttribute("aria-expanded", "false"); };
   btnNew.addEventListener("click", () => form.hidden || editId ? openForm(null) : closeForm());
@@ -28,36 +42,45 @@
   form.addEventListener("submit", async e => {
     e.preventDefault(); const b = form.querySelector("button[type=submit]"); b.disabled = true; $("form-msg").hidden = true;
     try {
+      if (!form.title.value.trim()) { $("m-title").classList.add("invalid"); $("m-title").focus(); throw new Error("Isi judul modul."); }
       if (editId) await Api.call("updateModule", { id: editId, title: form.title.value, description: form.description.value, status: $("m-status").value });
       else await Api.call("createModule", { title: form.title.value, description: form.description.value });
       closeForm(); await reloadModules();
     } catch (err) { fail($("form-msg"), err); } finally { b.disabled = false; }
   });
-  const rowActions = (m, confirmText) => `<td class="row-actions"><a class="btn btn--primary" href="module.html?id=${encodeURIComponent(m.id)}">Buka</a>
-    <button class="btn btn--outline" type="button" data-edit="${esc(m.id)}">Ubah</button>
-    <button class="btn btn--outline" type="button" data-del="${esc(m.id)}" data-confirm="${esc(confirmText)}">Hapus</button></td>`;
+  form.addEventListener("input", e => e.target.classList.remove("invalid"));
+
+  const card = m => `<article class="mcard"><div class="mcard__top"><span class="badge badge--${m.status === "final" ? "final" : "pending"}">${esc(MS[m.status] || m.status)}</span><span class="mcard__meta">${esc(m.updatedAt)}</span></div>
+    <h3>${esc(m.title)}</h3><p>${m.description ? esc(m.description) : "Belum ada deskripsi."}</p>
+    <div class="mcard__foot"><a class="btn btn--primary btn--sm" href="module.html?id=${encodeURIComponent(m.id)}">Susun modul</a>
+    <span class="row-actions"><button class="btn btn--outline" type="button" data-edit="${esc(m.id)}">Ubah</button>
+    <button class="btn btn--outline" type="button" data-del="${esc(m.id)}" data-confirm="${esc(`Hapus modul "${m.title}"? Seluruh isinya ikut terhapus dan tidak dapat dikembalikan.`)}">Hapus</button></span></div></article>`;
   async function loadModules() {
     $("modules-msg").hidden = true;
     try {
       const mods = await Api.call("listModules"); mods.forEach(m => cache[m.id] = m);
-      $("modules-body").innerHTML = mods.length
-        ? mods.map(m => `<tr><td class="wrap"><strong>${esc(m.title)}</strong>${m.description ? `<br><span class="field__hint">${esc(m.description)}</span>` : ""}</td><td>${esc(MS[m.status] || m.status)}</td><td>${esc(m.updatedAt)}</td>${rowActions(m, `Hapus modul "${m.title}"? Seluruh isinya ikut terhapus dan tidak dapat dikembalikan.`)}</tr>`).join("")
-        : `<tr><td colspan="4" class="empty">Belum ada modul. Klik "Buat Modul" untuk memulai.</td></tr>`;
+      $("st-total").textContent = mods.length; $("st-draft").textContent = mods.filter(m => m.status !== "final").length; $("st-final").textContent = mods.filter(m => m.status === "final").length;
+      $("modules-body").innerHTML = mods.length ? mods.map(card).join("")
+        : `<div class="empty-state"><strong>Belum ada modul</strong><p>Mulai dengan membuat modul pertama Anda. AI akan membantu menyusun naskahnya.</p><button class="btn btn--primary" type="button" data-new>Buat modul pertama</button></div>`;
     } catch (e) { fail($("modules-msg"), e); }
   }
+  const rowActions = (m, confirmText) => `<td class="row-actions"><a class="btn btn--primary" href="module.html?id=${encodeURIComponent(m.id)}">Buka</a>
+    <button class="btn btn--outline" type="button" data-edit="${esc(m.id)}">Ubah</button>
+    <button class="btn btn--outline" type="button" data-del="${esc(m.id)}" data-confirm="${esc(confirmText)}">Hapus</button></td>`;
   async function loadAllModules() {
     if (!isAdmin) return; $("all-modules-msg").hidden = true;
     try {
       const mods = await Api.call("listAllModules"); mods.forEach(m => cache[m.id] = m);
       $("all-modules-body").innerHTML = mods.length
-        ? mods.map(m => `<tr><td class="wrap"><strong>${esc(m.title)}</strong></td><td>${esc(m.ownerEmail)}</td><td>${esc(MS[m.status] || m.status)}</td><td>${esc(m.updatedAt)}</td>${rowActions(m, `Hapus modul "${m.title}" milik ${m.ownerEmail}? Tindakan ini tidak dapat dikembalikan.`)}</tr>`).join("")
+        ? mods.map(m => `<tr><td><strong>${esc(m.title)}</strong></td><td>${esc(m.ownerEmail)}</td><td><span class="badge badge--${m.status === "final" ? "final" : "pending"}">${esc(MS[m.status] || m.status)}</span></td><td>${esc(m.updatedAt)}</td>${rowActions(m, `Hapus modul "${m.title}" milik ${m.ownerEmail}? Tindakan ini tidak dapat dikembalikan.`)}</tr>`).join("")
         : `<tr><td colspan="5" class="empty">Belum ada modul.</td></tr>`;
     } catch (e) { fail($("all-modules-msg"), e); }
   }
   const reloadModules = () => Promise.all([loadModules(), loadAllModules()]);
   async function onModuleClick(e) {
+    if (e.target.closest("[data-new]")) { show("modul"); return openForm(null); }
     const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
-    if (ed) return openForm(cache[ed.dataset.edit]);
+    if (ed) { show("modul"); return openForm(cache[ed.dataset.edit]); }
     if (!del || !confirm(del.dataset.confirm)) return;
     del.disabled = true;
     try { await Api.call("deleteModule", { id: del.dataset.del }); await reloadModules(); }
@@ -83,8 +106,9 @@
         : `<tr><td colspan="5" class="empty">Belum ada pengguna terdaftar.</td></tr>`;
     } catch (e) { fail($("users-msg"), e); }
     try {
-      const s = await Api.call("usersSummary");
-      $("users-info").textContent = `Total pengguna: ${s.total} · Menunggu: ${s.counts.pending || 0} · Aktif: ${s.counts.active || 0} · Ditolak: ${s.counts.rejected || 0}`;
+      const s = await Api.call("usersSummary"), n = s.counts.pending || 0;
+      $("st-pending").textContent = n; $("tab-users-count").textContent = n; $("tab-users-count").hidden = !n;
+      $("users-info").textContent = `Total pengguna: ${s.total} · Menunggu: ${n} · Aktif: ${s.counts.active || 0} · Ditolak: ${s.counts.rejected || 0}`;
     } catch (e) { $("users-info").textContent = ""; }
   }
   $("users-body").addEventListener("click", async e => {
