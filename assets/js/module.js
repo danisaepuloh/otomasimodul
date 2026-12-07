@@ -3,8 +3,10 @@
   const $ = id => document.getElementById(id), id = new URLSearchParams(location.search).get("id");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   if (!id) { location.href = "dashboard.html"; return; }
-  const note = (type, text) => { const el = $("mod-msg"); el.className = "alert alert--" + type; el.textContent = text; el.hidden = false; };
-  $("logout").addEventListener("click", () => { Api.clear(); location.href = "login.html"; });
+  const note = (type, text) => {
+    const el = $("mod-msg"); el.className = "alert toast alert--" + type; el.textContent = text; el.hidden = false;
+    el.onclick = () => { el.hidden = true; }; clearTimeout(note.t); if (type === "ok") note.t = setTimeout(() => { el.hidden = true; }, 6000);
+  };
 
   let state;
   try { state = await Api.call("getModule", { id }); }
@@ -14,8 +16,10 @@
     institusi: "KEMENTERIAN KELAUTAN DAN PERIKANAN\nBADAN PENYULUHAN DAN PENGEMBANGAN SUMBER DAYA MANUSIA KELAUTAN DAN PERIKANAN\nPUSAT PELATIHAN KELAUTAN DAN PERIKANAN" }, state.meta);
   state.parts = state.parts || {};
   const form = $("meta-form");
+  let generating = false;
+  Api.call("me").then(AppShell.fill).catch(() => {});
   const editor = createPartsEditor({ $, esc, state, getMeta: () => meta, preview: () => render(), call: Api.call, id });
-  window.addEventListener("beforeunload", e => { if (editor.isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", e => { if (editor.isDirty() || generating) { e.preventDefault(); e.returnValue = ""; } });
 
   const R = '<span class="req" aria-hidden="true">*</span>';
   function drawElemen() {
@@ -33,7 +37,7 @@
       kuk: d.querySelector('[data-f="kuk"]').value.split(/\n/).map(x => x.trim()).filter(Boolean),
       jp: d.querySelector('[data-f="jp"]').value }));
   }
-  const render = () => { read(); $("doc").innerHTML = ModuleGen.toHtml(ModuleGen.buildBlocks(meta, state.parts), meta); };
+  const render = () => { read(); $("page-title").textContent = meta.judul || "Susun Modul"; $("doc").innerHTML = ModuleGen.toHtml(ModuleGen.buildBlocks(meta, state.parts), meta); };
   const REQ = [["f-pelatihan", "Isi nama pelatihan."], ["f-judul", "Isi judul modul."], ["f-tahun", "Isi tahun."], ["f-teori", "Isi waktu teori (boleh 0)."], ["f-praktik", "Isi waktu praktek (boleh 0)."], ["f-kompetensi", "Isi kompetensi."]];
   const bad = (el, msg) => { el.classList.add("invalid"); el.focus(); throw new Error(msg); };
   document.addEventListener("input", e => e.target.classList && e.target.classList.remove("invalid"));
@@ -54,19 +58,38 @@
   $("save-meta").addEventListener("click", async () => { $("mod-msg").hidden = true; try { await save(); render(); editor.draw(); note("ok", "Data modul tersimpan."); } catch (e) { note("err", e.message); } });
 
   const busy = on => document.querySelectorAll("#gen-missing,#gen-all,#save-meta").forEach(b => b.disabled = on);
+  const fmt = sec => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
   async function generate(onlyMissing) {
-    $("mod-msg").hidden = true; busy(true); $("progress").innerHTML = "";
+    $("mod-msg").hidden = true; busy(true); generating = true;
+    const gen = $("gen"), fill = $("gen-fill"), bar = $("gen-bar"), list = $("progress"); let ticker = null;
+    const setPct = p => { const v = Math.max(0, Math.min(100, Math.round(p))); fill.style.setProperty("--p", v + "%"); bar.setAttribute("aria-valuenow", v); $("gen-pct").textContent = v + "%"; };
     try {
       await save();
       const names = { umum: "Bagian umum (Bab I)" }; meta.elemen.forEach((e, i) => names["e" + (i + 1)] = `Elemen ${i + 1}: ${e.nama}`); names.pustaka = "Daftar pustaka";
-      for (const p of Object.keys(names)) {
-        if (onlyMissing && state.parts[p]) continue;
-        const li = document.createElement("li"); li.textContent = `${names[p]}: sedang dibuat…`; $("progress").appendChild(li);
-        try { state.parts[p] = await Api.call("generatePart", { id, part: p }); li.textContent = `${names[p]}: selesai`; li.className = "ok"; render(); editor.draw(); }
-        catch (e) { li.textContent = `${names[p]}: gagal. ${e.message}`; li.className = "err"; return; }
+      const todo = Object.keys(names).filter(p => !(onlyMissing && state.parts[p]));
+      if (!todo.length) { note("ok", 'Semua bagian sudah ada. Pakai "Generate ulang semua" untuk membuatnya lagi.'); return; }
+      gen.hidden = false; gen.classList.remove("is-error"); fill.classList.add("is-busy"); list.innerHTML = ""; setPct(2);
+      $("gen-title").textContent = "Memulai generate…"; gen.scrollIntoView({ block: "center", behavior: "smooth" });
+      const t0 = Date.now(); let done = 0, pStart = t0;
+      ticker = setInterval(() => {
+        const now = Date.now(), inPart = (now - pStart) / 1000, partial = 1 - Math.exp(-inPart / 25);
+        setPct(((done + partial * 0.92) / todo.length) * 100);
+        const avg = done ? (pStart - t0) / 1000 / done : 30, left = Math.max(0, Math.round(avg * (todo.length - done) - inPart));
+        $("gen-note").textContent = `Berjalan ${fmt((now - t0) / 1000)}. ${done ? "Perkiraan sisa waktu " + fmt(left) + "." : "Tiap bagian biasanya butuh 10 sampai 40 detik."} Jangan tutup atau muat ulang halaman ini.`;
+      }, 500);
+      for (const p of todo) {
+        $("gen-title").textContent = `Bagian ${done + 1} dari ${todo.length}: ${names[p]}`;
+        const li = document.createElement("li"); li.textContent = `… ${names[p]}`; list.appendChild(li); pStart = Date.now();
+        try { state.parts[p] = await Api.call("generatePart", { id, part: p }); li.textContent = `✓ ${names[p]}`; li.className = "ok"; done++; render(); editor.draw(); }
+        catch (e) {
+          li.textContent = `✕ ${names[p]}: ${e.message}`; li.className = "err"; gen.classList.add("is-error"); $("gen-title").textContent = "Generate berhenti karena ada kendala";
+          throw new Error(`Bagian "${names[p]}" gagal. Perbaiki kendalanya lalu klik Generate lagi; bagian yang sudah berhasil tidak diulang.`);
+        }
       }
-      note("ok", "Generasi selesai. Periksa isi modul sebelum diunduh.");
-    } catch (e) { note("err", e.message); } finally { busy(false); }
+      setPct(100); $("gen-title").textContent = "Selesai"; $("gen-note").textContent = `Semua bagian selesai dalam ${fmt((Date.now() - t0) / 1000)}. Lanjutkan ke langkah 3 untuk memeriksa dan menyunting hasilnya.`;
+      note("ok", "Generate selesai. Periksa isinya sebelum diunduh.");
+    } catch (e) { note("err", e.message); }
+    finally { clearInterval(ticker); fill.classList.remove("is-busy"); generating = false; busy(false); }
   }
   $("gen-missing").addEventListener("click", () => generate(true));
   $("gen-all").addEventListener("click", () => { if (confirm("Semua hasil generasi, termasuk sunting Anda, akan ditimpa. Lanjutkan?")) generate(false); });
@@ -89,4 +112,7 @@
       }).save().catch(e => note("err", "Gagal membuat PDF: " + e.message));
   });
   fill(); render(); editor.draw();
+  const steps = [...document.querySelectorAll(".step")];
+  const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) steps.forEach(l => l.classList.toggle("is-active", l.hash === "#" + en.target.id)); }), { rootMargin: "-25% 0px -65% 0px" });
+  steps.forEach(l => { const t = $(l.hash.slice(1)); if (t) spy.observe(t); });
 })();
