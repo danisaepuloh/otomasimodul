@@ -10,3 +10,5 @@ if (toggle && nav) {
   document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
 }
 document.querySelectorAll("[data-year]").forEach(el => el.textContent = new Date().getFullYear());
+
+document.querySelectorAll("[data-version]").forEach(el => el.textContent = window.APP_CONFIG.VERSION);

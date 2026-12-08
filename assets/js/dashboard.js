@@ -55,29 +55,50 @@
     <div class="mcard__foot"><a class="btn btn--primary btn--sm" href="module.html?id=${encodeURIComponent(m.id)}">Susun modul</a>
     <span class="row-actions"><button class="btn btn--outline" type="button" data-edit="${esc(m.id)}">Ubah</button>
     <button class="btn btn--outline" type="button" data-del="${esc(m.id)}" data-confirm="${esc(`Hapus modul "${m.title}"? Seluruh isinya ikut terhapus dan tidak dapat dikembalikan.`)}">Hapus</button></span></div></article>`;
-  async function loadModules() {
-    $("modules-msg").hidden = true;
-    try {
-      const mods = await Api.call("listModules"); mods.forEach(m => cache[m.id] = m);
-      $("st-total").textContent = mods.length; $("st-draft").textContent = mods.filter(m => m.status !== "final").length; $("st-final").textContent = mods.filter(m => m.status === "final").length;
-      $("modules-body").innerHTML = mods.length ? mods.map(card).join("")
-        : `<div class="empty-state"><strong>Belum ada modul</strong><p>Mulai dengan membuat modul pertama Anda. AI akan membantu menyusun naskahnya.</p><button class="btn btn--primary" type="button" data-new>Buat modul pertama</button></div>`;
-    } catch (e) { fail($("modules-msg"), e); }
-  }
   const rowActions = (m, confirmText) => `<td class="row-actions"><a class="btn btn--primary" href="module.html?id=${encodeURIComponent(m.id)}">Buka</a>
     <button class="btn btn--outline" type="button" data-edit="${esc(m.id)}">Ubah</button>
     <button class="btn btn--outline" type="button" data-del="${esc(m.id)}" data-confirm="${esc(confirmText)}">Hapus</button></td>`;
-  async function loadAllModules() {
-    if (!isAdmin) return; $("all-modules-msg").hidden = true;
-    try {
-      const mods = await Api.call("listAllModules"); mods.forEach(m => cache[m.id] = m);
-      $("all-modules-body").innerHTML = mods.length
-        ? mods.map(m => `<tr><td><strong>${esc(m.title)}</strong></td><td>${esc(m.ownerEmail)}</td><td><span class="badge badge--${m.status === "final" ? "final" : "pending"}">${esc(MS[m.status] || m.status)}</span></td><td>${esc(m.updatedAt)}</td>${rowActions(m, `Hapus modul "${m.title}" milik ${m.ownerEmail}? Tindakan ini tidak dapat dikembalikan.`)}</tr>`).join("")
-        : `<tr><td colspan="5" class="empty">Belum ada modul.</td></tr>`;
-    } catch (e) { fail($("all-modules-msg"), e); }
+  const row = m => `<tr><td><strong>${esc(m.title)}</strong></td><td>${esc(m.ownerEmail)}</td><td><span class="badge badge--${m.status === "final" ? "final" : "pending"}">${esc(MS[m.status] || m.status)}</span></td><td>${esc(m.updatedAt)}</td>${rowActions(m, `Hapus modul "${m.title}" milik ${m.ownerEmail}? Tindakan ini tidak dapat dikembalikan.`)}</tr>`;
+
+  /* Daftar modul: pencarian, filter status, dan halaman (diproses di server) */
+  const LS = { own: { q: "", status: "", page: 1, seq: 0 }, all: { q: "", status: "", page: 1, seq: 0 } };
+  function pager(el, d, go) {
+    if (d.pages <= 1) { el.innerHTML = ""; return; }
+    const nums = []; for (let i = 1; i <= d.pages; i++) if (i === 1 || i === d.pages || Math.abs(i - d.page) <= 1) nums.push(i);
+    let html = `<button class="btn btn--outline btn--sm" type="button" data-p="${d.page - 1}" ${d.page <= 1 ? "disabled" : ""}>‹ Sebelumnya</button>`, prev = 0;
+    nums.forEach(i => { if (i - prev > 1) html += '<span class="pager__gap">…</span>'; html += `<button class="btn btn--sm ${i === d.page ? "btn--primary" : "btn--outline"}" type="button" data-p="${i}" ${i === d.page ? 'aria-current="page"' : ""}>${i}</button>`; prev = i; });
+    el.innerHTML = html + `<button class="btn btn--outline btn--sm" type="button" data-p="${d.page + 1}" ${d.page >= d.pages ? "disabled" : ""}>Berikutnya ›</button>`;
+    el.onclick = e => { const b = e.target.closest("[data-p]"); if (b && !b.disabled) go(+b.dataset.p); };
   }
+  async function loadList(key) {
+    const s = LS[key], own = key === "own", pre = own ? "mod" : "all", body = $(own ? "modules-body" : "all-modules-body"), msg = $(own ? "modules-msg" : "all-modules-msg"), seq = ++s.seq;
+    msg.hidden = true;
+    try {
+      const d = await Api.call(own ? "listModules" : "listAllModules", { q: s.q, status: s.status, page: s.page, pageSize: own ? 9 : 10 });
+      if (seq !== s.seq) return;  // abaikan jawaban lama bila ada pencarian yang lebih baru
+      s.page = d.page; d.items.forEach(m => cache[m.id] = m);
+      if (own) { $("st-total").textContent = d.counts.total; $("st-draft").textContent = d.counts.draft; $("st-final").textContent = d.counts.final; }
+      const from = (d.page - 1) * d.pageSize + 1;
+      $(pre + "-info").textContent = d.total ? `Menampilkan ${from}–${from + d.items.length - 1} dari ${d.total} modul` : (d.counts.total ? "0 modul cocok" : "");
+      pager($(pre + "-pager"), d, n => { s.page = n; loadList(key); body.scrollIntoView({ block: "start", behavior: "smooth" }); });
+      if (d.items.length) body.innerHTML = own ? d.items.map(card).join("") : d.items.map(row).join("");
+      else if (!d.counts.total) body.innerHTML = own ? '<div class="empty-state"><strong>Belum ada modul</strong><p>Mulai dengan membuat modul pertama Anda. AI akan membantu menyusun naskahnya.</p><button class="btn btn--primary" type="button" data-new>Buat modul pertama</button></div>' : '<tr><td colspan="5" class="empty">Belum ada modul.</td></tr>';
+      else body.innerHTML = own ? '<div class="empty-state"><strong>Tidak ada modul yang cocok</strong><p>Coba kata kunci atau status yang lain.</p><button class="btn btn--outline" type="button" data-clear>Hapus pencarian</button></div>' : '<tr><td colspan="5" class="empty">Tidak ada modul yang cocok.</td></tr>';
+    } catch (e) {
+      if (seq !== s.seq) return; fail(msg, e);
+      if (own) body.innerHTML = `<div class="empty-state"><strong>Modul belum bisa dimuat</strong><p>${esc(e.message)}</p><button class="btn btn--primary" type="button" data-reload>Coba lagi</button></div>`;
+    }
+  }
+  const loadModules = () => loadList("own"), loadAllModules = () => isAdmin ? loadList("all") : Promise.resolve();
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  [["own", "mod"], ["all", "all"]].forEach(([key, pre]) => {
+    $(pre + "-q").addEventListener("input", debounce(e => { LS[key].q = e.target.value.trim(); LS[key].page = 1; loadList(key); }, 350));
+    $(pre + "-status").addEventListener("change", e => { LS[key].status = e.target.value; LS[key].page = 1; loadList(key); });
+  });
   const reloadModules = () => Promise.all([loadModules(), loadAllModules()]);
   async function onModuleClick(e) {
+    if (e.target.closest("[data-reload]")) return loadModules();
+    if (e.target.closest("[data-clear]")) { Object.assign(LS.own, { q: "", status: "", page: 1 }); $("mod-q").value = ""; $("mod-status").value = ""; return loadModules(); }
     if (e.target.closest("[data-new]")) { show("modul"); return openForm(null); }
     const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
     if (ed) { show("modul"); return openForm(cache[ed.dataset.edit]); }

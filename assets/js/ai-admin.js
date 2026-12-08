@@ -25,7 +25,7 @@ document.addEventListener("omk:admin", () => {
     const p = cur(); $("ai-endpoint-field").hidden = p.type !== "openai"; $("ai-model").placeholder = p.model;
     if (fillEndpoint) $("ai-endpoint").value = p.endpoint;
   }
-  $("ai-panel").hidden = false; $("ai-provider").addEventListener("change", () => sync(true));
+  $("ai-provider").addEventListener("change", () => sync(true));
 
   function openForm(p) {
     editId = p ? p.id : null; form.reset(); $("ai-msg").hidden = true;
