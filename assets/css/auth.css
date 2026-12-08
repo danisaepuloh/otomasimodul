@@ -5,3 +5,6 @@
 .auth__body h1{font-size:1.5rem}
 .auth__foot{text-align:center;margin:var(--sp-2) 0 0;font-size:var(--fs-sm)}
 .pending__icon{width:56px;height:56px;border-radius:50%;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center;font-size:1.6rem;font-weight:800;margin-bottom:var(--sp-2)}
+.auth{background:linear-gradient(160deg,var(--bg) 40%,#D9EAF5)} .auth__box{box-shadow:0 12px 36px rgba(6,59,103,.15)}
+.authpage{display:flex;flex-direction:column;min-height:100vh;background:linear-gradient(160deg,var(--bg) 40%,#D9EAF5)}
+.authpage .auth{flex:1;min-height:0;background:transparent}

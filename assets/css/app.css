@@ -69,3 +69,13 @@ html{scroll-padding-top:calc(var(--nav-h) + 72px)}
 @keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .gen__note{font-size:var(--fs-sm);color:var(--muted);margin:0}
 @media (prefers-reduced-motion:reduce){.bar__fill.is-busy::after{animation:none}}
+.appfoot{padding-block:var(--sp-3);text-align:center;color:var(--muted)}
+
+/* Pencarian dan halaman */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.listbar{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);align-items:center;margin-bottom:var(--sp-2)}
+.listbar .field{margin:0} .listbar__search{flex:1 1 220px}
+.listbar__info{margin:0;font-size:var(--fs-sm);color:var(--muted);flex:1 1 100%}
+@media (min-width:700px){.listbar__info{flex:0 0 auto;margin-left:auto}}
+.pager{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;align-items:center;margin-top:var(--sp-3)}
+.pager:empty{display:none} .pager__gap{color:var(--muted);padding:0 .15rem}
